@@ -70,6 +70,17 @@
   box-sizing: border-box;
 }
 
+*,
+input,
+button,
+select,
+textarea,
+table,
+th,
+td {
+  font-family: inherit;
+}
+
 html {
   font-size: 14px;
   scroll-behavior: smooth;
@@ -254,8 +265,8 @@ body {
 
 .input-group label {
   font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--sidebar-text-muted);
+  font-weight: 700;
+  color: #374151;
   letter-spacing: 0.01em;
 }
 
@@ -294,7 +305,7 @@ body {
   padding: 6px 10px;
   border-radius: var(--radius-sm);
   margin-top: 12px;
-  margin-bottom: 8px;
+  margin-bottom: 14px;
   display: flex;
   align-items: center;
 }
@@ -325,6 +336,14 @@ body {
 
 /* Pink-600 */
 
+/* ── Détails Client section titles ──────────────── */
+.title-profil,
+.title-placements,
+.title-taux,
+.title-revenu {
+  background: #00874e;
+}
+
 /* ── Input wrapper with stepper ──────────────────── */
 
 .input-wrapper {
@@ -333,8 +352,9 @@ body {
   gap: 0;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  border: 1px solid var(--sidebar-border);
+  border: 1px solid #d1d5db;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 .input-wrapper:focus-within {
@@ -408,8 +428,8 @@ body {
 
 .sidebar-separator {
   height: 1px;
-  background: var(--sidebar-border);
-  margin: 4px 0;
+  background: linear-gradient(to right, transparent, #d1d5db, transparent);
+  margin: 6px 0;
 }
 
 /* ── Total bar ───────────────────────────────────── */
@@ -418,24 +438,25 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 14px;
-  background: var(--accent-bg);
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
   border-radius: var(--radius-sm);
-  border: 1px solid var(--accent-border);
+  border: 1px solid #a7f3d0;
+  box-shadow: 0 1px 3px rgba(0, 135, 78, 0.08);
 }
 
 .sidebar-total .label {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  color: var(--sidebar-text-muted);
+  color: #065f46;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .sidebar-total .value {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--accent);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #047857;
 }
 
 /* ============================================================
@@ -535,7 +556,7 @@ body {
 .projection-table th {
   padding: 7px 12px;
   font-weight: 600;
-  text-align: right;
+  text-align: center;
   white-space: nowrap;
   font-size: 0.72rem;
   letter-spacing: 0.02em;
@@ -550,6 +571,7 @@ body {
 .projection-table .group-header th {
   color: #ffffff;
   font-size: 0.68rem;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   padding: 5px 12px;
@@ -595,7 +617,7 @@ body {
 .projection-table .sub-header th {
   background: #f9fafb;
   color: var(--text-secondary);
-  font-weight: 600;
+  font-weight: 700;
   border-bottom: 2px solid var(--card-border);
 }
 
@@ -612,8 +634,8 @@ body {
   bottom: -1px;
   /* Extend to cover bottom border */
   width: 2px;
-  background-color: #6b7280;
-  /* Lighter gray (Gray-500) */
+  background-color: #a2a7b1;
+  /* Unified border shade */
   z-index: 10;
   pointer-events: none;
 }
@@ -623,16 +645,38 @@ body {
   bottom: -2px;
 }
 
+/* Light dotted separator between sub-groups */
+.projection-table .separator-light {
+  position: relative;
+}
+
+.projection-table .separator-light::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: -1px;
+  width: 0;
+  border-right: 1px dotted #a2a7b1;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.projection-table th.separator-light::after {
+  bottom: -2px;
+}
+
 .projection-table td {
   padding: 6px 12px;
   text-align: right;
   white-space: nowrap;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: none;
   color: var(--text-primary);
 }
 
 .projection-table tbody tr {
   transition: background 0.1s ease;
+  background: #ffffff;
 }
 
 .projection-table tbody tr:hover {
@@ -640,7 +684,7 @@ body {
 }
 
 .projection-table tbody tr:nth-child(even) {
-  background: #fafbfc;
+  background: #eef0f4;
 }
 
 .projection-table tbody tr:nth-child(even):hover {

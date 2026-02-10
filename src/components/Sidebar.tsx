@@ -139,7 +139,7 @@ export default function Sidebar({ inputs, onChange }: SidebarProps) {
                         onClick={() => setActiveTab('client')}
                     >
                         <User size={13} style={{ marginRight: 5, verticalAlign: -2 }} />
-                        Détails Client
+                        Infos Client
                     </button>
                     <button
                         className={`toggle-btn ${activeTab === 'coutDeVie' ? 'active' : ''}`}
@@ -154,7 +154,10 @@ export default function Sidebar({ inputs, onChange }: SidebarProps) {
             {/* ── SECTION 1: Détails Client ──────────────────────── */}
             {activeTab === 'client' && (
                 <div className="sidebar-section-body">
-                    {/* Nom */}
+                    {/* Profil Client */}
+                    <div className="section-title title-profil">
+                        Profil Client
+                    </div>
                     <div className="input-group">
                         <label>Nom du client</label>
                         <input
@@ -187,9 +190,10 @@ export default function Sidebar({ inputs, onChange }: SidebarProps) {
                         />
                     </div>
 
-                    <div className="sidebar-separator" />
-
-                    {/* Soldes */}
+                    {/* Placements */}
+                    <div className="section-title title-placements">
+                        Placements
+                    </div>
                     <NumInput
                         label="Solde Comptant"
                         suffix="$"
@@ -223,9 +227,10 @@ export default function Sidebar({ inputs, onChange }: SidebarProps) {
                         <span className="value">{formatCurrency(totalPlacements)}</span>
                     </div>
 
-                    <div className="sidebar-separator" />
-
                     {/* Taux */}
+                    <div className="section-title title-taux">
+                        Hypothèses
+                    </div>
                     <NumInput
                         label="Taux rendement futur — Placements VMD"
                         suffix="%"
@@ -248,9 +253,10 @@ export default function Sidebar({ inputs, onChange }: SidebarProps) {
                         max={60}
                     />
 
-                    <div className="sidebar-separator" />
-
                     {/* Revenu imposable minimum */}
+                    <div className="section-title title-revenu">
+                        Revenu Imposable
+                    </div>
                     <NumInput
                         label="Revenu imposable minimum à atteindre"
                         suffix="$"

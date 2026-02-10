@@ -33,7 +33,7 @@ export default function ProjectionTable({ rows }: ProjectionTableProps) {
                             <th className="gh-identity sticky col-ryear separator" rowSpan={2} style={{ textAlign: 'center' }}>Année<br />Retraite</th>
                             <th className="gh-cost separator" rowSpan={2} style={{ textAlign: 'center' }}>Coût de Vie<br />Souhaité</th>
                             <th className="gh-revenue" colSpan={3} style={{ textAlign: 'center' }}>Revenus de Retraite</th>
-                            <th className="gh-revenue" colSpan={2} style={{ textAlign: 'center' }}>Revenus</th>
+                            <th className="gh-revenue separator-light" colSpan={2} style={{ textAlign: 'center' }}>Revenus</th>
                             <th className="gh-revenue separator" rowSpan={2} style={{ textAlign: 'center' }}>Manque<br />à Gagner</th>
                             <th className="gh-vmd separator" colSpan={2} style={{ textAlign: 'center' }}>Comptant</th>
                             <th className="gh-vmd separator" colSpan={2} style={{ textAlign: 'center' }}>CELI</th>
@@ -49,7 +49,7 @@ export default function ProjectionTable({ rows }: ProjectionTableProps) {
                             <th className="sec-revenue">Pension</th>
                             {/* Revenus */}
                             <th className="sec-revenue">Bruts</th>
-                            <th className="sec-revenue">Nets</th>
+                            <th className="sec-revenue separator-light">Nets</th>
                             {/* Comptant */}
                             <th className="sec-comptant">VL Début</th>
                             <th className="sec-comptant separator">Retrait</th>
@@ -59,7 +59,7 @@ export default function ProjectionTable({ rows }: ProjectionTableProps) {
                             {/* REER */}
                             <th className="sec-reer">VL Début</th>
                             <th className="sec-reer">Base</th>
-                            <th className="sec-reer">Suppl.</th>
+                            <th className="sec-reer separator-light">Suppl.</th>
                             <th className="sec-reer separator">Total</th>
                             {/* Retraits totaux */}
                             <th className="sec-totals">Bruts</th>
@@ -69,7 +69,7 @@ export default function ProjectionTable({ rows }: ProjectionTableProps) {
                     <tbody>
                         {rows.map((row, idx) => (
                             <tr key={idx}>
-                                <td className="sticky col-age" style={{ textAlign: 'center', fontWeight: 600 }}>
+                                <td className="sticky col-age" style={{ textAlign: 'center', fontWeight: 700 }}>
                                     {row.ageClient}
                                 </td>
                                 <td className="sticky col-year" style={{ textAlign: 'center' }}>
@@ -78,14 +78,14 @@ export default function ProjectionTable({ rows }: ProjectionTableProps) {
                                 <td className="sticky col-ryear separator" style={{ textAlign: 'center' }}>
                                     {row.anneeRetraite}
                                 </td>
-                                <td className="sec-cost separator" style={{ fontWeight: 600, color: '#dc2626' }}>{fmt(row.coutDeVieSouhaite)}</td>
+                                <td className="sec-cost separator" style={{ fontWeight: 700, color: '#dc2626' }}>{fmt(row.coutDeVieSouhaite)}</td>
                                 {/* Rentes */}
                                 <td className="sec-revenue">{fmtOrDash(row.rrq)}</td>
                                 <td className="sec-revenue">{fmtOrDash(row.psv)}</td>
                                 <td className="sec-revenue">{fmtOrDash(row.pension)}</td>
-                                <td className="sec-revenue" style={{ fontWeight: 500 }}>{fmtOrDash(row.revenusBruts)}</td>
-                                <td className="sec-revenue" style={{ fontWeight: 500 }}>{fmtOrDash(row.revenusNets)}</td>
-                                <td className="sec-revenue separator" style={{ color: row.manqueAGagner > 0 ? '#ea580c' : '#16a34a', fontWeight: 600 }}>
+                                <td className="sec-revenue">{fmtOrDash(row.revenusBruts)}</td>
+                                <td className="sec-revenue separator-light">{fmtOrDash(row.revenusNets)}</td>
+                                <td className="sec-revenue separator" style={{ fontWeight: 700, color: row.manqueAGagner > 0 ? '#ea580c' : '#16a34a' }}>
                                     {fmt(row.manqueAGagner)}
                                 </td>
                                 {/* Comptant */}
@@ -103,13 +103,13 @@ export default function ProjectionTable({ rows }: ProjectionTableProps) {
                                     {fmtOrDash(row.vlDebutREER)}
                                 </td>
                                 <td className="sec-reer">{fmtOrDash(row.retraitREERBase)}</td>
-                                <td className="sec-reer">{fmtOrDash(row.retraitREERSupp)}</td>
-                                <td className="sec-reer separator" style={{ fontWeight: 500 }}>{fmtOrDash(row.retraitREERTotal)}</td>
+                                <td className="sec-reer separator-light">{fmtOrDash(row.retraitREERSupp)}</td>
+                                <td className="sec-reer separator">{fmtOrDash(row.retraitREERTotal)}</td>
                                 {/* Totaux */}
-                                <td className="sec-totals" style={{ fontWeight: 600 }}>{fmtOrDash(row.retraitsBruts)}</td>
-                                <td className="sec-totals separator" style={{ fontWeight: 600 }}>{fmtOrDash(row.retraitsNets)}</td>
+                                <td className="sec-totals" style={{ fontWeight: 700 }}>{fmtOrDash(row.retraitsBruts)}</td>
+                                <td className="sec-totals separator" style={{ fontWeight: 700 }}>{fmtOrDash(row.retraitsNets)}</td>
                                 {/* Fiscal */}
-                                <td className="sec-fiscal" style={{ fontWeight: 600, color: '#7e22ce' }}>{fmt(row.revenuImposable)}</td>
+                                <td className="sec-fiscal" style={{ fontWeight: 700, color: '#7e22ce' }}>{fmt(row.revenuImposable)}</td>
                             </tr>
                         ))}
                     </tbody>

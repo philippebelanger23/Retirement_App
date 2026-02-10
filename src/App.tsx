@@ -2,11 +2,9 @@
    App — Root component for Planning Décaissement Retraite
    ============================================================ */
 
-import React, { useState, useMemo } from 'react';
-import { TrendingDown, Landmark, PiggyBank, Calculator } from 'lucide-react';
+import React, { useState, useMemo, useCallback } from 'react';
 import type { AllInputs } from './types';
 import { computeProjection } from './engine';
-import { formatCurrency } from './utils/format';
 import Sidebar from './components/Sidebar';
 import ProjectionTable from './components/ProjectionTable';
 import SoldePlacementsChart from './components/SoldePlacementsChart';
@@ -48,24 +46,20 @@ const DEFAULT_INPUTS: AllInputs = {
 
 export default function App() {
     const [inputs, setInputs] = useState<AllInputs>(DEFAULT_INPUTS);
+    const [activeAge, setActiveAge] = useState<number | null>(null);
 
     const rows = useMemo(() => computeProjection(inputs), [inputs]);
 
-    /* ── KPI computations ──────────────────────────────────── */
-    const totalPlacements = inputs.client.soldeComptant + inputs.client.soldeCELI + inputs.client.soldeREER;
-    const dureeRetraite = inputs.client.ageFinRetraite - inputs.client.ageDebutRetraite;
-    const totalRetraitsNets = rows.reduce((s, r) => s + r.retraitsNets, 0);
-    const totalRevenusNets = rows.reduce((s, r) => s + r.revenusNets, 0);
+    const handleHoverAge = useCallback((age: number | null) => setActiveAge(age), []);
 
-    // Year when all placements are depleted
+    /* ── Derived values ────────────────────────────────────── */
+    const dureeRetraite = inputs.client.ageFinRetraite - inputs.client.ageDebutRetraite;
+
+    // Age when all placements are depleted
     const depletionRow = rows.find((r) =>
         r.vlDebutComptant <= 0 && r.vlDebutCELI <= 0 && r.vlDebutREER <= 0
     );
     const depletionAge = depletionRow ? depletionRow.ageClient : null;
-    const lastYearWithFunds = depletionAge ? depletionAge - 1 : inputs.client.ageFinRetraite;
-
-    // Average annual cost of living
-    const avgCoutVie = rows.reduce((s, r) => s + r.coutDeVieSouhaite, 0) / rows.length;
 
     return (
         <div className="app-layout">
@@ -89,41 +83,22 @@ export default function App() {
 
                 {/* Scrollable body */}
                 <div className="main-body">
-                    {/* KPI Strip */}
-                    <div className="kpi-strip">
-                        <div className="kpi-card kpi-blue">
-                            <span className="kpi-label"><PiggyBank size={12} style={{ marginRight: 4, verticalAlign: -1 }} />Placements Initiaux</span>
-                            <span className="kpi-value">{formatCurrency(totalPlacements)}</span>
-                            <span className="kpi-sub">Comptant + CELI + REER</span>
-                        </div>
-                        <div className={`kpi-card ${depletionAge && depletionAge <= inputs.client.ageFinRetraite ? 'kpi-red' : 'kpi-green'}`}>
-                            <span className="kpi-label"><TrendingDown size={12} style={{ marginRight: 4, verticalAlign: -1 }} />Fonds Suffisants Jusqu'à</span>
-                            <span className="kpi-value">{lastYearWithFunds} ans</span>
-                            <span className="kpi-sub">
-                                {depletionAge && depletionAge <= inputs.client.ageFinRetraite
-                                    ? `Épuisement à ${depletionAge} ans`
-                                    : 'Capital suffisant ✓'}
-                            </span>
-                        </div>
-                        <div className="kpi-card kpi-purple">
-                            <span className="kpi-label"><Landmark size={12} style={{ marginRight: 4, verticalAlign: -1 }} />Total Revenus Nets (Rentes)</span>
-                            <span className="kpi-value">{formatCurrency(totalRevenusNets)}</span>
-                            <span className="kpi-sub">RRQ + PSV + Pension (après impôt)</span>
-                        </div>
-                        <div className="kpi-card kpi-orange">
-                            <span className="kpi-label"><Calculator size={12} style={{ marginRight: 4, verticalAlign: -1 }} />Coût de Vie Moyen</span>
-                            <span className="kpi-value">{formatCurrency(Math.round(avgCoutVie))}</span>
-                            <span className="kpi-sub">Moyenne annuelle sur {dureeRetraite} ans</span>
-                        </div>
-                    </div>
-
                     {/* Projection Table */}
                     <ProjectionTable rows={rows} />
 
                     {/* Charts */}
                     <div className="charts-grid">
-                        <SoldePlacementsChart rows={rows} />
-                        <CoutDeVieChart rows={rows} tauxImposition={inputs.client.tauxImposition} />
+                        <SoldePlacementsChart rows={rows} depletionAge={depletionAge} activeAge={activeAge} onHoverAge={handleHoverAge} />
+                        <CoutDeVieChart
+                            rows={rows}
+                            activeAge={activeAge}
+                            onHoverAge={handleHoverAge}
+                            phaseTransitionAge={
+                                inputs.coutDeVie.duree1 > 0 && inputs.coutDeVie.duree1 < rows.length
+                                    ? inputs.client.ageDebutRetraite + inputs.coutDeVie.duree1
+                                    : null
+                            }
+                        />
                     </div>
                 </div>
             </div>

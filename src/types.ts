@@ -63,6 +63,7 @@ export interface ProjectionRow {
     retraitREERBase: number;
     retraitREERSupp: number;
     retraitREERTotal: number;
+    retraitREERNet: number;
     // Totals
     retraitsBruts: number;
     retraitsNets: number;

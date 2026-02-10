@@ -114,6 +114,7 @@ export function computeProjection(inputs: AllInputs): ProjectionRow[] {
         }
 
         const retraitREERTotal = retraitREERBase + retraitREERSupp;
+        const retraitREERNet = retraitREERTotal * (1 - client.tauxImposition);
 
         // ── Totals ───────────────────────────────────────────
         const retraitsBruts = retraitComptant + actualRetraitCELI + retraitREERTotal;
@@ -140,6 +141,7 @@ export function computeProjection(inputs: AllInputs): ProjectionRow[] {
             retraitREERBase,
             retraitREERSupp,
             retraitREERTotal,
+            retraitREERNet,
             retraitsBruts,
             retraitsNets,
             revenuImposable,
