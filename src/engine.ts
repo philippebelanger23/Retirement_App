@@ -117,10 +117,24 @@ export function computeProjection(inputs: AllInputs): ProjectionRow[] {
         const retraitREERNet = retraitREERTotal * (1 - client.tauxImposition);
 
         // ── Totals ───────────────────────────────────────────
+        // ── Totals ───────────────────────────────────────────
         const retraitsBruts = retraitComptant + actualRetraitCELI + retraitREERTotal;
         const retraitsNets = retraitComptant + actualRetraitCELI +
             retraitREERTotal * (1 - client.tauxImposition);
         const revenuImposable = revenusBruts + retraitREERTotal;
+
+
+
+        // ── Update balances for next year ────────────────────
+        // (balance - withdrawals) × (1 + rendement)
+        const returnRate = client.tauxRendementVMD;
+
+        // (balance - withdrawals) × (1 + rendement)
+        balComptant = Math.max(0, (vlDebutComptant - retraitComptant)) * (1 + returnRate);
+        balCELI = Math.max(0, (vlDebutCELI - actualRetraitCELI)) * (1 + returnRate);
+        balREER = Math.max(0, (vlDebutREER - retraitREERTotal)) * (1 + returnRate);
+
+        const soldeTotalFinAnnee = balComptant + balCELI + balREER;
 
         rows.push({
             ageClient: age,
@@ -145,16 +159,8 @@ export function computeProjection(inputs: AllInputs): ProjectionRow[] {
             retraitsBruts,
             retraitsNets,
             revenuImposable,
+            soldeTotalFinAnnee,
         });
-
-        // ── Update balances for next year ────────────────────
-        // (balance - withdrawals) × (1 + rendement)
-        balComptant = Math.max(0, (vlDebutComptant - retraitComptant)) *
-            (1 + client.tauxRendementVMD);
-        balCELI = Math.max(0, (vlDebutCELI - actualRetraitCELI)) *
-            (1 + client.tauxRendementVMD);
-        balREER = Math.max(0, (vlDebutREER - retraitREERTotal)) *
-            (1 + client.tauxRendementVMD);
     }
 
     return rows;

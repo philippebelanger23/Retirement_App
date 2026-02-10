@@ -217,7 +217,7 @@ export default function CoutDeVieChart({ rows, phaseTransitionAge, activeAge, on
                         type="monotone"
                         dataKey="coutDeVie"
                         name="Coût de Vie"
-                        stroke="#dc2626"
+                        stroke="#000000ff"
                         strokeWidth={2.5}
                         dot={false}
                         activeDot={{ r: 5, fill: '#dc2626', stroke: '#fff', strokeWidth: 2 }}
@@ -226,17 +226,17 @@ export default function CoutDeVieChart({ rows, phaseTransitionAge, activeAge, on
                     {phaseTransitionAge && (
                         <ReferenceLine
                             x={phaseTransitionAge}
-                            stroke="#94a3b8"
+                            stroke="#ef4444"
                             strokeDasharray="4 4"
                             strokeWidth={1.5}
                             label={{
-                                value: 'Phase 2 -',
-                                position: 'insideTopRight',
-                                fill: '#64748b',
+                                value: 'Phase 2',
+                                position: 'insideTopLeft',
+                                fill: '#ef4444',
                                 fontSize: 11,
                                 fontWeight: 700,
                                 dy: 6,
-                                dx: 4
+                                dx: 0
                             }}
                         />
                     )}

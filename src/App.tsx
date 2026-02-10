@@ -9,6 +9,7 @@ import Sidebar from './components/Sidebar';
 import ProjectionTable from './components/ProjectionTable';
 import SoldePlacementsChart from './components/SoldePlacementsChart';
 import CoutDeVieChart from './components/CoutDeVieChart';
+import ScenariosView from './components/ScenariosView';
 
 /* ── Default inputs matching the Excel screenshot ────────── */
 const DEFAULT_INPUTS: AllInputs = {
@@ -47,6 +48,7 @@ const DEFAULT_INPUTS: AllInputs = {
 export default function App() {
     const [inputs, setInputs] = useState<AllInputs>(DEFAULT_INPUTS);
     const [activeAge, setActiveAge] = useState<number | null>(null);
+    const [activeView, setActiveView] = useState<'projection' | 'scenarios'>('projection');
 
     const rows = useMemo(() => computeProjection(inputs), [inputs]);
 
@@ -76,30 +78,44 @@ export default function App() {
                             <span className="client-name">{inputs.client.nomClient}</span>
                         )}
                     </div>
-                    <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
-                        {dureeRetraite} ans · {inputs.client.ageDebutRetraite} → {inputs.client.ageFinRetraite} ans
+                    <div className="view-toggle" style={{ marginLeft: 'auto' }}>
+                        <div className="toggle-track" style={{ width: 220, background: '#f3f4f6' }}>
+                            <div className={`toggle-pill ${activeView === 'scenarios' ? 'right' : ''}`} style={{ width: '50%' }} />
+                            <button className={`toggle-btn ${activeView === 'projection' ? 'active' : ''}`} onClick={() => setActiveView('projection')}>
+                                Projection
+                            </button>
+                            <button className={`toggle-btn ${activeView === 'scenarios' ? 'active' : ''}`} onClick={() => setActiveView('scenarios')}>
+                                Scénarios
+                            </button>
+                        </div>
                     </div>
                 </div>
 
                 {/* Scrollable body */}
                 <div className="main-body">
-                    {/* Projection Table */}
-                    <ProjectionTable rows={rows} />
+                    {activeView === 'projection' ? (
+                        <>
+                            {/* Projection Table */}
+                            <ProjectionTable rows={rows} />
 
-                    {/* Charts */}
-                    <div className="charts-grid">
-                        <SoldePlacementsChart rows={rows} depletionAge={depletionAge} activeAge={activeAge} onHoverAge={handleHoverAge} />
-                        <CoutDeVieChart
-                            rows={rows}
-                            activeAge={activeAge}
-                            onHoverAge={handleHoverAge}
-                            phaseTransitionAge={
-                                inputs.coutDeVie.duree1 > 0 && inputs.coutDeVie.duree1 < rows.length
-                                    ? inputs.client.ageDebutRetraite + inputs.coutDeVie.duree1
-                                    : null
-                            }
-                        />
-                    </div>
+                            {/* Charts */}
+                            <div className="charts-grid">
+                                <SoldePlacementsChart rows={rows} depletionAge={depletionAge} activeAge={activeAge} onHoverAge={handleHoverAge} />
+                                <CoutDeVieChart
+                                    rows={rows}
+                                    activeAge={activeAge}
+                                    onHoverAge={handleHoverAge}
+                                    phaseTransitionAge={
+                                        inputs.coutDeVie.duree1 > 0 && inputs.coutDeVie.duree1 < rows.length
+                                            ? inputs.client.ageDebutRetraite + inputs.coutDeVie.duree1
+                                            : null
+                                    }
+                                />
+                            </div>
+                        </>
+                    ) : (
+                        <ScenariosView inputs={inputs} />
+                    )}
                 </div>
             </div>
         </div>

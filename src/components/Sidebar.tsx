@@ -253,6 +253,9 @@ export default function Sidebar({ inputs, onChange }: SidebarProps) {
                         max={60}
                     />
 
+                    {/* Stress Test Toggle */}
+
+
                     {/* Revenu imposable minimum */}
                     <div className="section-title title-revenu">
                         Revenu Imposable

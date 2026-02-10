@@ -13,6 +13,7 @@ export interface ClientInputs {
     tauxImposition: number;     // e.g. 0.25 for 25%
     revenuImposableMin: number;
     revenuImposableMinIndexation: number; // e.g. 0.02
+
 }
 
 export interface CoutDeVieInputs {
@@ -68,4 +69,6 @@ export interface ProjectionRow {
     retraitsBruts: number;
     retraitsNets: number;
     revenuImposable: number;
+
+    soldeTotalFinAnnee: number;
 }
