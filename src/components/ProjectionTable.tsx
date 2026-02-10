@@ -30,40 +30,40 @@ export default function ProjectionTable({ rows }: ProjectionTableProps) {
                         <tr className="group-header">
                             <th className="gh-identity sticky col-age" rowSpan={2} style={{ textAlign: 'center' }}>Âge</th>
                             <th className="gh-identity sticky col-year" rowSpan={2} style={{ textAlign: 'center' }}>Année<br />Fiscale</th>
-                            <th className="gh-identity sticky col-ryear" rowSpan={2} style={{ textAlign: 'center' }}>Année<br />Retraite</th>
-                            <th className="gh-cost" rowSpan={2} style={{ textAlign: 'center' }}>Coût de Vie<br />Souhaité</th>
+                            <th className="gh-identity sticky col-ryear separator" rowSpan={2} style={{ textAlign: 'center' }}>Année<br />Retraite</th>
+                            <th className="gh-cost separator" rowSpan={2} style={{ textAlign: 'center' }}>Coût de Vie<br />Souhaité</th>
                             <th className="gh-revenue" colSpan={3} style={{ textAlign: 'center' }}>Revenus de Retraite</th>
                             <th className="gh-revenue" colSpan={2} style={{ textAlign: 'center' }}>Revenus</th>
-                            <th className="gh-revenue" rowSpan={2} style={{ textAlign: 'center' }}>Manque<br />à Gagner</th>
-                            <th className="gh-vmd" colSpan={2} style={{ textAlign: 'center' }}>Comptant</th>
-                            <th className="gh-vmd" colSpan={2} style={{ textAlign: 'center' }}>CELI</th>
-                            <th className="gh-vmd" colSpan={4} style={{ textAlign: 'center' }}>REER / FERR</th>
-                            <th className="gh-totals" colSpan={2} style={{ textAlign: 'center' }}>Retraits Totaux</th>
+                            <th className="gh-revenue separator" rowSpan={2} style={{ textAlign: 'center' }}>Manque<br />à Gagner</th>
+                            <th className="gh-vmd separator" colSpan={2} style={{ textAlign: 'center' }}>Comptant</th>
+                            <th className="gh-vmd separator" colSpan={2} style={{ textAlign: 'center' }}>CELI</th>
+                            <th className="gh-vmd separator" colSpan={4} style={{ textAlign: 'center' }}>REER / FERR</th>
+                            <th className="gh-totals separator" colSpan={2} style={{ textAlign: 'center' }}>Retraits Totaux</th>
                             <th className="gh-fiscal" rowSpan={2} style={{ textAlign: 'center' }}>Revenu<br />Imposable</th>
                         </tr>
                         {/* ── Sub-header Row ───────────────────────── */}
                         <tr className="sub-header">
                             {/* Revenus de retraite */}
-                            <th>RRQ</th>
-                            <th>PSV</th>
-                            <th>Pension</th>
+                            <th className="sec-revenue">RRQ</th>
+                            <th className="sec-revenue">PSV</th>
+                            <th className="sec-revenue">Pension</th>
                             {/* Revenus */}
-                            <th>Bruts</th>
-                            <th>Nets</th>
+                            <th className="sec-revenue">Bruts</th>
+                            <th className="sec-revenue">Nets</th>
                             {/* Comptant */}
-                            <th>VL Début</th>
-                            <th>Retrait</th>
+                            <th className="sec-comptant">VL Début</th>
+                            <th className="sec-comptant separator">Retrait</th>
                             {/* CELI */}
-                            <th>VL Début</th>
-                            <th>Retrait</th>
+                            <th className="sec-celi">VL Début</th>
+                            <th className="sec-celi separator">Retrait</th>
                             {/* REER */}
-                            <th>VL Début</th>
-                            <th>Base</th>
-                            <th>Suppl.</th>
-                            <th>Total</th>
+                            <th className="sec-reer">VL Début</th>
+                            <th className="sec-reer">Base</th>
+                            <th className="sec-reer">Suppl.</th>
+                            <th className="sec-reer separator">Total</th>
                             {/* Retraits totaux */}
-                            <th>Bruts</th>
-                            <th>Nets</th>
+                            <th className="sec-totals">Bruts</th>
+                            <th className="sec-totals separator">Nets</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -75,41 +75,41 @@ export default function ProjectionTable({ rows }: ProjectionTableProps) {
                                 <td className="sticky col-year" style={{ textAlign: 'center' }}>
                                     {row.anneeFiscale}
                                 </td>
-                                <td className="sticky col-ryear" style={{ textAlign: 'center' }}>
+                                <td className="sticky col-ryear separator" style={{ textAlign: 'center' }}>
                                     {row.anneeRetraite}
                                 </td>
-                                <td style={{ fontWeight: 600, color: '#dc2626' }}>{fmt(row.coutDeVieSouhaite)}</td>
+                                <td className="sec-cost separator" style={{ fontWeight: 600, color: '#dc2626' }}>{fmt(row.coutDeVieSouhaite)}</td>
                                 {/* Rentes */}
-                                <td>{fmtOrDash(row.rrq)}</td>
-                                <td>{fmtOrDash(row.psv)}</td>
-                                <td>{fmtOrDash(row.pension)}</td>
-                                <td style={{ fontWeight: 500 }}>{fmtOrDash(row.revenusBruts)}</td>
-                                <td style={{ fontWeight: 500 }}>{fmtOrDash(row.revenusNets)}</td>
-                                <td style={{ color: row.manqueAGagner > 0 ? '#ea580c' : '#16a34a', fontWeight: 600 }}>
+                                <td className="sec-revenue">{fmtOrDash(row.rrq)}</td>
+                                <td className="sec-revenue">{fmtOrDash(row.psv)}</td>
+                                <td className="sec-revenue">{fmtOrDash(row.pension)}</td>
+                                <td className="sec-revenue" style={{ fontWeight: 500 }}>{fmtOrDash(row.revenusBruts)}</td>
+                                <td className="sec-revenue" style={{ fontWeight: 500 }}>{fmtOrDash(row.revenusNets)}</td>
+                                <td className="sec-revenue separator" style={{ color: row.manqueAGagner > 0 ? '#ea580c' : '#16a34a', fontWeight: 600 }}>
                                     {fmt(row.manqueAGagner)}
                                 </td>
                                 {/* Comptant */}
-                                <td className={row.vlDebutComptant === 0 ? 'depleted' : ''}>
+                                <td className={`sec-comptant${row.vlDebutComptant === 0 ? ' depleted' : ''}`}>
                                     {fmtOrDash(row.vlDebutComptant)}
                                 </td>
-                                <td>{fmtOrDash(row.retraitComptant)}</td>
+                                <td className="sec-comptant separator">{fmtOrDash(row.retraitComptant)}</td>
                                 {/* CELI */}
-                                <td className={row.vlDebutCELI === 0 ? 'depleted' : ''}>
+                                <td className={`sec-celi${row.vlDebutCELI === 0 ? ' depleted' : ''}`}>
                                     {fmtOrDash(row.vlDebutCELI)}
                                 </td>
-                                <td>{fmtOrDash(row.retraitCELI)}</td>
+                                <td className="sec-celi separator">{fmtOrDash(row.retraitCELI)}</td>
                                 {/* REER */}
-                                <td className={row.vlDebutREER === 0 ? 'depleted' : ''}>
+                                <td className={`sec-reer${row.vlDebutREER === 0 ? ' depleted' : ''}`}>
                                     {fmtOrDash(row.vlDebutREER)}
                                 </td>
-                                <td>{fmtOrDash(row.retraitREERBase)}</td>
-                                <td>{fmtOrDash(row.retraitREERSupp)}</td>
-                                <td style={{ fontWeight: 500 }}>{fmtOrDash(row.retraitREERTotal)}</td>
+                                <td className="sec-reer">{fmtOrDash(row.retraitREERBase)}</td>
+                                <td className="sec-reer">{fmtOrDash(row.retraitREERSupp)}</td>
+                                <td className="sec-reer separator" style={{ fontWeight: 500 }}>{fmtOrDash(row.retraitREERTotal)}</td>
                                 {/* Totaux */}
-                                <td style={{ fontWeight: 600 }}>{fmtOrDash(row.retraitsBruts)}</td>
-                                <td style={{ fontWeight: 600 }}>{fmtOrDash(row.retraitsNets)}</td>
+                                <td className="sec-totals" style={{ fontWeight: 600 }}>{fmtOrDash(row.retraitsBruts)}</td>
+                                <td className="sec-totals separator" style={{ fontWeight: 600 }}>{fmtOrDash(row.retraitsNets)}</td>
                                 {/* Fiscal */}
-                                <td style={{ fontWeight: 600, color: '#7e22ce' }}>{fmt(row.revenuImposable)}</td>
+                                <td className="sec-fiscal" style={{ fontWeight: 600, color: '#7e22ce' }}>{fmt(row.revenuImposable)}</td>
                             </tr>
                         ))}
                     </tbody>

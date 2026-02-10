@@ -4,7 +4,7 @@
    ============================================================ */
 
 import React, { useState } from 'react';
-import { ChevronDown, User, DollarSign } from 'lucide-react';
+import { ChevronDown, ChevronUp, User, DollarSign, Minus, Plus } from 'lucide-react';
 import type { AllInputs } from '../types';
 import { formatCurrency } from '../utils/format';
 
@@ -13,7 +13,27 @@ interface SidebarProps {
     onChange: (inputs: AllInputs) => void;
 }
 
-/* Helper: controlled number input that stores raw string while editing */
+/* Helper: format a number with space-separated thousands (Québec-style) */
+function fmtDisplay(value: number, suffix?: string): string {
+    if (suffix === '$') {
+        const abs = Math.abs(value);
+        const formatted = abs.toLocaleString('fr-CA', {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0,
+        });
+        const sign = value < 0 ? '-' : '';
+        return `${sign}${formatted} $`;
+    }
+    if (suffix === '%') {
+        return `${value.toLocaleString('fr-CA', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        })} %`;
+    }
+    return String(value);
+}
+
+/* Helper: controlled input that shows formatted value when blurred */
 function NumInput({
     label,
     value,
@@ -33,37 +53,60 @@ function NumInput({
     min?: number;
     max?: number;
 }) {
-    const [raw, setRaw] = useState<string | null>(null);
+    const [editing, setEditing] = useState(false);
+    const [raw, setRaw] = useState<string>('');
 
-    const display = raw !== null ? raw : String(value);
+    const s = step ?? 1;
+    const display = editing ? raw : fmtDisplay(value, suffix);
+
+    const clamp = (v: number) => {
+        if (min !== undefined && v < min) return min;
+        if (max !== undefined && v > max) return max;
+        return v;
+    };
+
+    const increment = () => onChange(clamp(Math.round((value + s) * 1e6) / 1e6));
+    const decrement = () => onChange(clamp(Math.round((value - s) * 1e6) / 1e6));
 
     return (
-        <div className="input-group">
+        <div className={`input-group ${accent ? `acc-${accent}` : ''}`}>
             <label>{label}{suffix ? ` (${suffix})` : ''}</label>
-            <input
-                type="number"
-                className={accent ? `accent-${accent}` : ''}
-                value={display}
-                step={step ?? 1}
-                min={min}
-                max={max}
-                onChange={(e) => {
-                    setRaw(e.target.value);
-                    const v = parseFloat(e.target.value);
-                    if (!isNaN(v)) onChange(v);
-                }}
-                onBlur={() => setRaw(null)}
-            />
+            <div className="input-wrapper">
+                <input
+                    type={editing ? 'number' : 'text'}
+                    inputMode="decimal"
+                    className={accent ? `accent-${accent}` : ''}
+                    value={display}
+                    step={s}
+                    min={min}
+                    max={max}
+                    readOnly={!editing}
+                    onFocus={() => {
+                        setEditing(true);
+                        setRaw(String(value));
+                    }}
+                    onChange={(e) => {
+                        setRaw(e.target.value);
+                        const v = parseFloat(e.target.value);
+                        if (!isNaN(v)) onChange(v);
+                    }}
+                    onBlur={() => setEditing(false)}
+                />
+                <div className="stepper-group">
+                    <button type="button" className="stepper-btn" onClick={increment} tabIndex={-1}>
+                        <ChevronUp size={14} />
+                    </button>
+                    <button type="button" className="stepper-btn" onClick={decrement} tabIndex={-1}>
+                        <ChevronDown size={14} />
+                    </button>
+                </div>
+            </div>
         </div>
     );
 }
 
 export default function Sidebar({ inputs, onChange }: SidebarProps) {
-    const [openSections, setOpenSections] = useState({ client: true, coutDeVie: true });
-
-    const toggleSection = (key: 'client' | 'coutDeVie') => {
-        setOpenSections((s) => ({ ...s, [key]: !s[key] }));
-    };
+    const [activeTab, setActiveTab] = useState<'client' | 'coutDeVie'>('client');
 
     /* Updaters */
     const updateClient = (patch: Partial<typeof inputs.client>) =>
@@ -85,314 +128,317 @@ export default function Sidebar({ inputs, onChange }: SidebarProps) {
                 <div className="subtitle">Outil de planification financière</div>
             </div>
 
-            {/* ── SECTION 1: Détails Client ──────────────────────── */}
-            <div className="sidebar-section">
-                <div
-                    className="sidebar-section-header"
-                    onClick={() => toggleSection('client')}
-                >
-                    <h2><User size={14} style={{ marginRight: 6, verticalAlign: -2 }} />Détails Client</h2>
-                    <ChevronDown className={`chevron ${openSections.client ? 'open' : ''}`} />
+            {/* ── Toggle Slider ──────────────────────────────── */}
+            <div className="sidebar-toggle">
+                <div className="toggle-track">
+                    <div
+                        className={`toggle-pill ${activeTab === 'coutDeVie' ? 'right' : ''}`}
+                    />
+                    <button
+                        className={`toggle-btn ${activeTab === 'client' ? 'active' : ''}`}
+                        onClick={() => setActiveTab('client')}
+                    >
+                        <User size={13} style={{ marginRight: 5, verticalAlign: -2 }} />
+                        Détails Client
+                    </button>
+                    <button
+                        className={`toggle-btn ${activeTab === 'coutDeVie' ? 'active' : ''}`}
+                        onClick={() => setActiveTab('coutDeVie')}
+                    >
+                        <DollarSign size={13} style={{ marginRight: 5, verticalAlign: -2 }} />
+                        Coût de Vie
+                    </button>
                 </div>
-
-                {openSections.client && (
-                    <div className="sidebar-section-body">
-                        {/* Nom */}
-                        <div className="input-group">
-                            <label>Nom du client</label>
-                            <input
-                                type="text"
-                                value={inputs.client.nomClient}
-                                onChange={(e) => updateClient({ nomClient: e.target.value })}
-                                placeholder="M. / Mme"
-                            />
-                        </div>
-
-                        {/* Âges */}
-                        <div className="input-row">
-                            <NumInput
-                                label="Âge début retraite"
-                                suffix="ans"
-                                value={inputs.client.ageDebutRetraite}
-                                onChange={(v) => updateClient({ ageDebutRetraite: v })}
-                                accent="age"
-                                min={50}
-                                max={80}
-                            />
-                            <NumInput
-                                label="Âge fin retraite"
-                                suffix="ans"
-                                value={inputs.client.ageFinRetraite}
-                                onChange={(v) => updateClient({ ageFinRetraite: v })}
-                                accent="age"
-                                min={70}
-                                max={105}
-                            />
-                        </div>
-
-                        <div className="sidebar-separator" />
-
-                        {/* Soldes */}
-                        <NumInput
-                            label="Solde Comptant"
-                            suffix="$"
-                            value={inputs.client.soldeComptant}
-                            onChange={(v) => updateClient({ soldeComptant: v })}
-                            accent="balance-green"
-                            step={1000}
-                            min={0}
-                        />
-                        <NumInput
-                            label="Solde CELI"
-                            suffix="$"
-                            value={inputs.client.soldeCELI}
-                            onChange={(v) => updateClient({ soldeCELI: v })}
-                            accent="balance-blue"
-                            step={1000}
-                            min={0}
-                        />
-                        <NumInput
-                            label="Solde REER/FERR"
-                            suffix="$"
-                            value={inputs.client.soldeREER}
-                            onChange={(v) => updateClient({ soldeREER: v })}
-                            accent="balance-green"
-                            step={1000}
-                            min={0}
-                        />
-
-                        <div className="sidebar-total">
-                            <span className="label">Total placements</span>
-                            <span className="value">{formatCurrency(totalPlacements)}</span>
-                        </div>
-
-                        <div className="sidebar-separator" />
-
-                        {/* Taux */}
-                        <NumInput
-                            label="Taux rendement futur — Placements VMD"
-                            suffix="%"
-                            value={inputs.client.tauxRendementVMD * 100}
-                            onChange={(v) => updateClient({ tauxRendementVMD: v / 100 })}
-                            accent="rate"
-                            step={0.25}
-                            min={0}
-                            max={20}
-                        />
-
-                        <NumInput
-                            label="Taux impôt sur retraits REER/FERR"
-                            suffix="%"
-                            value={inputs.client.tauxImposition * 100}
-                            onChange={(v) => updateClient({ tauxImposition: v / 100 })}
-                            accent="tax"
-                            step={1}
-                            min={0}
-                            max={60}
-                        />
-
-                        <div className="sidebar-separator" />
-
-                        {/* Revenu imposable minimum */}
-                        <NumInput
-                            label="Revenu imposable minimum à atteindre"
-                            suffix="$"
-                            value={inputs.client.revenuImposableMin}
-                            onChange={(v) => updateClient({ revenuImposableMin: v })}
-                            accent="income-min"
-                            step={1000}
-                            min={0}
-                        />
-                        <NumInput
-                            label="Taux d'indexation rev. imp. min."
-                            suffix="%"
-                            value={inputs.client.revenuImposableMinIndexation * 100}
-                            onChange={(v) => updateClient({ revenuImposableMinIndexation: v / 100 })}
-                            accent="rate"
-                            step={0.25}
-                            min={0}
-                            max={10}
-                        />
-                    </div>
-                )}
             </div>
 
-            {/* ── SECTION 2: Coût de Vie et Revenus Retraite ─────── */}
-            <div className="sidebar-section">
-                <div
-                    className="sidebar-section-header"
-                    onClick={() => toggleSection('coutDeVie')}
-                >
-                    <h2><DollarSign size={14} style={{ marginRight: 6, verticalAlign: -2 }} />Coût de Vie et Revenus</h2>
-                    <ChevronDown className={`chevron ${openSections.coutDeVie ? 'open' : ''}`} />
+            {/* ── SECTION 1: Détails Client ──────────────────────── */}
+            {activeTab === 'client' && (
+                <div className="sidebar-section-body">
+                    {/* Nom */}
+                    <div className="input-group">
+                        <label>Nom du client</label>
+                        <input
+                            type="text"
+                            value={inputs.client.nomClient}
+                            onChange={(e) => updateClient({ nomClient: e.target.value })}
+                            placeholder="M. / Mme"
+                        />
+                    </div>
+
+                    {/* Âges */}
+                    <div className="input-row">
+                        <NumInput
+                            label="Âge début retraite"
+                            suffix="ans"
+                            value={inputs.client.ageDebutRetraite}
+                            onChange={(v) => updateClient({ ageDebutRetraite: v })}
+                            accent="age"
+                            min={50}
+                            max={80}
+                        />
+                        <NumInput
+                            label="Âge fin retraite"
+                            suffix="ans"
+                            value={inputs.client.ageFinRetraite}
+                            onChange={(v) => updateClient({ ageFinRetraite: v })}
+                            accent="age"
+                            min={70}
+                            max={105}
+                        />
+                    </div>
+
+                    <div className="sidebar-separator" />
+
+                    {/* Soldes */}
+                    <NumInput
+                        label="Solde Comptant"
+                        suffix="$"
+                        value={inputs.client.soldeComptant}
+                        onChange={(v) => updateClient({ soldeComptant: v })}
+                        accent="balance-green"
+                        step={1000}
+                        min={0}
+                    />
+                    <NumInput
+                        label="Solde CELI"
+                        suffix="$"
+                        value={inputs.client.soldeCELI}
+                        onChange={(v) => updateClient({ soldeCELI: v })}
+                        accent="balance-blue"
+                        step={1000}
+                        min={0}
+                    />
+                    <NumInput
+                        label="Solde REER/FERR"
+                        suffix="$"
+                        value={inputs.client.soldeREER}
+                        onChange={(v) => updateClient({ soldeREER: v })}
+                        accent="balance-green"
+                        step={1000}
+                        min={0}
+                    />
+
+                    <div className="sidebar-total">
+                        <span className="label">Total placements</span>
+                        <span className="value">{formatCurrency(totalPlacements)}</span>
+                    </div>
+
+                    <div className="sidebar-separator" />
+
+                    {/* Taux */}
+                    <NumInput
+                        label="Taux rendement futur — Placements VMD"
+                        suffix="%"
+                        value={inputs.client.tauxRendementVMD * 100}
+                        onChange={(v) => updateClient({ tauxRendementVMD: v / 100 })}
+                        accent="rate"
+                        step={0.25}
+                        min={0}
+                        max={20}
+                    />
+
+                    <NumInput
+                        label="Taux impôt sur retraits REER/FERR"
+                        suffix="%"
+                        value={inputs.client.tauxImposition * 100}
+                        onChange={(v) => updateClient({ tauxImposition: v / 100 })}
+                        accent="tax"
+                        step={1}
+                        min={0}
+                        max={60}
+                    />
+
+                    <div className="sidebar-separator" />
+
+                    {/* Revenu imposable minimum */}
+                    <NumInput
+                        label="Revenu imposable minimum à atteindre"
+                        suffix="$"
+                        value={inputs.client.revenuImposableMin}
+                        onChange={(v) => updateClient({ revenuImposableMin: v })}
+                        accent="income-min"
+                        step={1000}
+                        min={0}
+                    />
+                    <NumInput
+                        label="Taux d'indexation rev. imp. min."
+                        suffix="%"
+                        value={inputs.client.revenuImposableMinIndexation * 100}
+                        onChange={(v) => updateClient({ revenuImposableMinIndexation: v / 100 })}
+                        accent="rate"
+                        step={0.25}
+                        min={0}
+                        max={10}
+                    />
                 </div>
+            )}
 
-                {openSections.coutDeVie && (
-                    <div className="sidebar-section-body">
-                        {/* Période 1 */}
-                        <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#f87171', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                            Première période
-                        </div>
-                        <NumInput
-                            label="Coût de vie annuel net"
-                            suffix="$"
-                            value={inputs.coutDeVie.coutDeVie1}
-                            onChange={(v) => updateCDV({ coutDeVie1: v })}
-                            accent="cost1"
-                            step={1000}
-                            min={0}
-                        />
-                        <div className="input-row">
-                            <NumInput
-                                label="Taux d'indexation"
-                                suffix="%"
-                                value={inputs.coutDeVie.indexation1 * 100}
-                                onChange={(v) => updateCDV({ indexation1: v / 100 })}
-                                accent="rate"
-                                step={0.25}
-                            />
-                            <NumInput
-                                label="Durée"
-                                suffix="ans"
-                                value={inputs.coutDeVie.duree1}
-                                onChange={(v) => updateCDV({ duree1: v })}
-                                accent="cost1"
-                                min={1}
-                                max={50}
-                            />
-                        </div>
-
-                        <div className="sidebar-separator" />
-
-                        {/* Période restante */}
-                        <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#fb923c', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                            Période restante ({duree2} ans)
-                        </div>
-                        <NumInput
-                            label="Coût de vie annuel net"
-                            suffix="$"
-                            value={inputs.coutDeVie.coutDeVie2}
-                            onChange={(v) => updateCDV({ coutDeVie2: v })}
-                            accent="cost2"
-                            step={1000}
-                            min={0}
-                        />
+            {/* ── SECTION 2: Coût de Vie et Revenus Retraite ─────── */}
+            {activeTab === 'coutDeVie' && (
+                <div className="sidebar-section-body">
+                    {/* Période 1 */}
+                    <div className="section-title title-cost1">
+                        Première période
+                    </div>
+                    <NumInput
+                        label="Coût de vie annuel net"
+                        suffix="$"
+                        value={inputs.coutDeVie.coutDeVie1}
+                        onChange={(v) => updateCDV({ coutDeVie1: v })}
+                        accent="cost1"
+                        step={1000}
+                        min={0}
+                    />
+                    <div className="input-row">
                         <NumInput
                             label="Taux d'indexation"
                             suffix="%"
-                            value={inputs.coutDeVie.indexation2 * 100}
-                            onChange={(v) => updateCDV({ indexation2: v / 100 })}
+                            value={inputs.coutDeVie.indexation1 * 100}
+                            onChange={(v) => updateCDV({ indexation1: v / 100 })}
                             accent="rate"
                             step={0.25}
                         />
-
-                        <div className="sidebar-separator" />
-
-                        {/* RRQ */}
-                        <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#2dd4bf', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                            Rentes RRQ
-                        </div>
                         <NumInput
-                            label="Rentes RRQ annuelles brutes"
-                            suffix="$"
-                            value={inputs.rentes.rrqAnnuel}
-                            onChange={(v) => updateRentes({ rrqAnnuel: v })}
-                            accent="rrq"
-                            step={100}
-                            min={0}
+                            label="Durée"
+                            suffix="ans"
+                            value={inputs.coutDeVie.duree1}
+                            onChange={(v) => updateCDV({ duree1: v })}
+                            accent="cost1"
+                            min={1}
+                            max={50}
                         />
-                        <div className="input-row">
-                            <NumInput
-                                label="Indexation"
-                                suffix="%"
-                                value={inputs.rentes.rrqIndexation * 100}
-                                onChange={(v) => updateRentes({ rrqIndexation: v / 100 })}
-                                accent="rate"
-                                step={0.25}
-                            />
-                            <NumInput
-                                label="Âge début"
-                                suffix="ans"
-                                value={inputs.rentes.rrqAgeDebut}
-                                onChange={(v) => updateRentes({ rrqAgeDebut: v })}
-                                accent="age"
-                                min={60}
-                                max={70}
-                            />
-                        </div>
-
-                        <div className="sidebar-separator" />
-
-                        {/* PSV */}
-                        <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#818cf8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                            Rentes PSV
-                        </div>
-                        <NumInput
-                            label="Rentes PSV annuelles brutes"
-                            suffix="$"
-                            value={inputs.rentes.psvAnnuel}
-                            onChange={(v) => updateRentes({ psvAnnuel: v })}
-                            accent="psv"
-                            step={100}
-                            min={0}
-                        />
-                        <div className="input-row">
-                            <NumInput
-                                label="Indexation"
-                                suffix="%"
-                                value={inputs.rentes.psvIndexation * 100}
-                                onChange={(v) => updateRentes({ psvIndexation: v / 100 })}
-                                accent="rate"
-                                step={0.25}
-                            />
-                            <NumInput
-                                label="Âge début"
-                                suffix="ans"
-                                value={inputs.rentes.psvAgeDebut}
-                                onChange={(v) => updateRentes({ psvAgeDebut: v })}
-                                accent="age"
-                                min={60}
-                                max={70}
-                            />
-                        </div>
-
-                        <div className="sidebar-separator" />
-
-                        {/* Pension */}
-                        <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#f472b6', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                            Rentes Pension
-                        </div>
-                        <NumInput
-                            label="Rentes Pension annuelles brutes"
-                            suffix="$"
-                            value={inputs.rentes.pensionAnnuel}
-                            onChange={(v) => updateRentes({ pensionAnnuel: v })}
-                            accent="pension"
-                            step={1000}
-                            min={0}
-                        />
-                        <div className="input-row">
-                            <NumInput
-                                label="Indexation"
-                                suffix="%"
-                                value={inputs.rentes.pensionIndexation * 100}
-                                onChange={(v) => updateRentes({ pensionIndexation: v / 100 })}
-                                accent="rate"
-                                step={0.25}
-                            />
-                            <NumInput
-                                label="Âge début"
-                                suffix="ans"
-                                value={inputs.rentes.pensionAgeDebut}
-                                onChange={(v) => updateRentes({ pensionAgeDebut: v })}
-                                accent="age"
-                                min={50}
-                                max={75}
-                            />
-                        </div>
                     </div>
-                )}
-            </div>
+
+                    <div className="sidebar-separator" />
+
+                    {/* Période restante */}
+                    <div className="section-title title-cost2">
+                        Période restante ({duree2} ans)
+                    </div>
+                    <NumInput
+                        label="Coût de vie annuel net"
+                        suffix="$"
+                        value={inputs.coutDeVie.coutDeVie2}
+                        onChange={(v) => updateCDV({ coutDeVie2: v })}
+                        accent="cost2"
+                        step={1000}
+                        min={0}
+                    />
+                    <NumInput
+                        label="Taux d'indexation"
+                        suffix="%"
+                        value={inputs.coutDeVie.indexation2 * 100}
+                        onChange={(v) => updateCDV({ indexation2: v / 100 })}
+                        accent="rate"
+                        step={0.25}
+                    />
+
+                    <div className="sidebar-separator" />
+
+                    {/* RRQ */}
+                    <div className="section-title title-rrq">
+                        Rentes - RRQ
+                    </div>
+                    <NumInput
+                        label="Rentes RRQ annuelles brutes"
+                        suffix="$"
+                        value={inputs.rentes.rrqAnnuel}
+                        onChange={(v) => updateRentes({ rrqAnnuel: v })}
+                        accent="rrq"
+                        step={100}
+                        min={0}
+                    />
+                    <div className="input-row">
+                        <NumInput
+                            label="Indexation"
+                            suffix="%"
+                            value={inputs.rentes.rrqIndexation * 100}
+                            onChange={(v) => updateRentes({ rrqIndexation: v / 100 })}
+                            accent="rate"
+                            step={0.25}
+                        />
+                        <NumInput
+                            label="Âge début"
+                            suffix="ans"
+                            value={inputs.rentes.rrqAgeDebut}
+                            onChange={(v) => updateRentes({ rrqAgeDebut: v })}
+                            accent="age"
+                            min={60}
+                            max={70}
+                        />
+                    </div>
+
+                    <div className="sidebar-separator" />
+
+                    {/* PSV */}
+                    <div className="section-title title-psv">
+                        Rentes - PSV
+                    </div>
+                    <NumInput
+                        label="Rentes PSV annuelles brutes"
+                        suffix="$"
+                        value={inputs.rentes.psvAnnuel}
+                        onChange={(v) => updateRentes({ psvAnnuel: v })}
+                        accent="psv"
+                        step={100}
+                        min={0}
+                    />
+                    <div className="input-row">
+                        <NumInput
+                            label="Indexation"
+                            suffix="%"
+                            value={inputs.rentes.psvIndexation * 100}
+                            onChange={(v) => updateRentes({ psvIndexation: v / 100 })}
+                            accent="rate"
+                            step={0.25}
+                        />
+                        <NumInput
+                            label="Âge début"
+                            suffix="ans"
+                            value={inputs.rentes.psvAgeDebut}
+                            onChange={(v) => updateRentes({ psvAgeDebut: v })}
+                            accent="age"
+                            min={60}
+                            max={70}
+                        />
+                    </div>
+
+                    <div className="sidebar-separator" />
+
+                    {/* Pension */}
+                    <div className="section-title title-pension">
+                        Rentes - Pension
+                    </div>
+                    <NumInput
+                        label="Rentes Pension annuelles brutes"
+                        suffix="$"
+                        value={inputs.rentes.pensionAnnuel}
+                        onChange={(v) => updateRentes({ pensionAnnuel: v })}
+                        accent="pension"
+                        step={1000}
+                        min={0}
+                    />
+                    <div className="input-row">
+                        <NumInput
+                            label="Indexation"
+                            suffix="%"
+                            value={inputs.rentes.pensionIndexation * 100}
+                            onChange={(v) => updateRentes({ pensionIndexation: v / 100 })}
+                            accent="rate"
+                            step={0.25}
+                        />
+                        <NumInput
+                            label="Âge début"
+                            suffix="ans"
+                            value={inputs.rentes.pensionAgeDebut}
+                            onChange={(v) => updateRentes({ pensionAgeDebut: v })}
+                            accent="age"
+                            min={50}
+                            max={75}
+                        />
+                    </div>
+                </div>
+            )}
         </aside>
     );
 }
